@@ -1,0 +1,16 @@
+# 001 · 修仙动作冒险
+2026-12-22 本地策划快照。项目暂未进入 Unity 实作。这里有 3 张主要视觉参考和 10 张历史探索图，均为概念参考。
+
+先读 [最新决策](Documents/Decisions.md) 和 [美术方向](Documents/ArtDirection.md)。[开发进度](Documents/Development.md) 和 [待办](Documents/TODO.md) 用于接续工作。
+
+## 设计草案
+- [早期总纲](Documents/GameDesign.md)
+- [资源、流派与剧情](Documents/Builds.md)
+- [主角心态、遗址和首领](Documents/StoryBoss.md)
+- [传送阵与战斗](Documents/Combat.md)
+- [难度曲线](Documents/Difficulty.md)
+- [成本预估](Documents/Estimates.md)
+- [秘境美术提示词](Documents/Prompts.md)
+- [精简资产方案](Documents/Assets.md)
+
+草案按讨论阶段保留，冲突时以最新决策为准。数值及 Token 预算均未实测。原始聊天、账号资料和外部游戏截图未纳入项目。
