@@ -18,3 +18,5 @@
 草案按讨论阶段保留，冲突时以最新决策为准。数值及 Token 预算均未实测。原始聊天、账号资料和外部游戏截图未纳入项目。
 
 [资产登记与本地目录](Documents/AssetRegister.md)
+
+[青木灵境平面地图与扩图候选](Documents/AzurewoodMap.md) · 两版地图、探索路线与布点预算
