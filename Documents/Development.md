@@ -1,4 +1,4 @@
-# 青木灵境 · 本地试玩
+# 青木灵境 · 团结版历史试玩记录（提交 `977aa5c`）
 
 使用团结引擎 1.11.3（2022.3.62t20），内置渲染管线。打开仓库内的 [UnityProject](../UnityProject) 文件夹，在 Project 窗口双击 `Assets/JadeValley/JadeValley.scene`，按播放并点击 Game 窗口。原场景 `Assets/Azurewood/Azurewood.scene` 保留用于对照。
 
