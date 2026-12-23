@@ -1,4 +1,6 @@
 # 001 · 修仙动作冒险
+用团结引擎 1.11.3（2022.3.62t20）打开仓库里的 [UnityProject](UnityProject) 文件夹。双击 [JadeValley.scene](UnityProject/Assets/JadeValley/JadeValley.scene)，按播放进入青木灵境。首次打开需要等待引擎导入资源。
+
 已完成青木灵境的本地试玩原型。[打开试玩说明](Documents/Development.md) 或查看 [Blender 美术版](AzurewoodArt/README.md)。下方策划草案及概念图保留原始讨论阶段的内容。
 
 先读 [最新决策](Documents/Decisions.md) 和 [美术方向](Documents/ArtDirection.md)。[开发进度](Documents/Development.md) 和 [待办](Documents/TODO.md) 用于接续工作。

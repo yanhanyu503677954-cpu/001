@@ -1,6 +1,6 @@
 # 青木灵境 · 本地试玩
 
-使用团结引擎 1.11.3（2022.3.62t20），内置渲染管线。打开本机工程 `E:\xiangmu\xiuxian\My project (3)`，在 Project 窗口双击 `Assets/JadeValley/JadeValley.scene`，按播放并点击 Game 窗口。原场景 `Assets/Azurewood/Azurewood.scene` 保留用于对照。
+使用团结引擎 1.11.3（2022.3.62t20），内置渲染管线。打开仓库内的 [UnityProject](../UnityProject) 文件夹（本机路径 `E:\xiangmu\001\UnityProject`），在 Project 窗口双击 `Assets/JadeValley/JadeValley.scene`，按播放并点击 Game 窗口。原场景 `Assets/Azurewood/Azurewood.scene` 保留用于对照。
 
 从岩台沿草坡小路向右走可以到东岸。也可以按 F 御空，按住空格越过树冠，朝神树飞行。按住 Ctrl 降到地面会自动结束飞行。落水会回到起点。
 
@@ -44,3 +44,7 @@
 本轮更新前的场景、人物与脚本保存在工程根目录的 `JadeBackups/BeforeForestAndMotion`。同目录的 `AddedFiles.txt` 列出新增文件。植被由 `Editor/ValleyForest.cs` 在编辑器中分区生成，保存到 `Assets/JadeValley/Meadow.jadegeo`。
 
 试玩时不需要执行生成菜单。若重新运行 Tools → Azurewood → Build Jade Valley Playtest，会重建场景、植被和材质，请先另存手工修改。
+
+## 仓库与本地文件
+
+Git 跟踪 Assets、Packages、ProjectSettings 和 .vsconfig。引擎会自动生成 Library 和解决方案。JadeBackups、UserSettings、预览副本与日志只在本地保留。单独克隆仓库后可从 Git 历史查看已提交版本。

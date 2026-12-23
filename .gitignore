@@ -1,0 +1,14 @@
+/.JadeActorCheck/
+/UnityProject/*
+!/UnityProject/Assets/
+!/UnityProject/Packages/
+!/UnityProject/ProjectSettings/
+!/UnityProject/.vsconfig
+/UnityProject/**/.DS_Store
+/UnityProject/**/Thumbs.db
+/UnityProject/**/.env*
+/UnityProject/**/*.keystore
+/UnityProject/**/*.pfx
+/UnityProject/**/*.jks
+/UnityProject/**/*.pem
+/UnityProject/**/.npmrc

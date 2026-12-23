@@ -1,0 +1,7 @@
+# Preserve Tuanjie serialized assets and binary mesh data exactly on checkout.
+UnityProject/** -text
+UnityProject/**/*.jadegeo binary
+UnityProject/**/*.bytes binary
+UnityProject/**/*.fbx binary
+UnityProject/**/*.jpg binary
+UnityProject/**/*.png binary
