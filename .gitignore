@@ -12,3 +12,17 @@
 /UnityProject/**/*.jks
 /UnityProject/**/*.pem
 /UnityProject/**/.npmrc
+
+# Local staging and disposable exports
+/临时资产/
+/3D/
+*.unitypackage
+/Art/Concepts/Iterations/
+/AzurewoodArt/Sources/
+/AzurewoodArt/FBX/
+/AzurewoodArt/Azurewood_FBX.zip
+/AzurewoodArt/Parts.png
+/UnityProject/Assets/Sandbox/
+/UnityProject/Assets/Sandbox.meta
+/UnityProject/Assets/Raygeas/
+/UnityProject/Assets/Raygeas.meta

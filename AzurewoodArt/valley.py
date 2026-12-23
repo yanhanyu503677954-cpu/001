@@ -60,7 +60,7 @@ def sun(direction,power):
 models={}
 mats={}
 def read(key,prefix):
- path=next((D.parent/'3D').glob(prefix+'*.glb'))
+ path=next((D.parents[1]/'临时资产'/'03_生成模型'/'初版').glob(prefix+'*.glb'))
  raw=path.read_bytes();l=struct.unpack_from('<I',raw,12)[0];j=json.loads(raw[20:20+l]);data=memoryview(raw)[28+l:]
  def view(i):
   a=j['bufferViews'][i];k=a.get('byteOffset',0);return data[k:k+a['byteLength']]

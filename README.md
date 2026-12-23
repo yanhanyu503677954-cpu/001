@@ -16,3 +16,5 @@
 - [精简资产方案](Documents/Assets.md)
 
 草案按讨论阶段保留，冲突时以最新决策为准。数值及 Token 预算均未实测。原始聊天、账号资料和外部游戏截图未纳入项目。
+
+[资产登记与本地目录](Documents/AssetRegister.md)
