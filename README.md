@@ -1,5 +1,5 @@
 # 001 · 修仙动作冒险
-2026-12-22 本地策划快照。项目暂未进入 Unity 实作。这里有 3 张主要视觉参考和 10 张历史探索图，均为概念参考。
+已完成青木灵境的本地试玩原型。[打开试玩说明](Documents/Development.md) 或查看 [Blender 美术版](AzurewoodArt/README.md)。下方策划草案及概念图保留原始讨论阶段的内容。
 
 先读 [最新决策](Documents/Decisions.md) 和 [美术方向](Documents/ArtDirection.md)。[开发进度](Documents/Development.md) 和 [待办](Documents/TODO.md) 用于接续工作。
 
