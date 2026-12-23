@@ -2,7 +2,9 @@ import bpy as b, numpy as np, sys, json, struct,math
 from pathlib import Path
 from mathutils import Vector
 D=Path(__file__).resolve().parent
-root=D.parents[2]/'临时资产'/'03_生成模型'/'青木灵境'
+root=D.parents[1]/'临时资产'/'03_生成模型'/'青木灵境'
+if not root.is_dir():
+ root=D.parents[2]/'临时资产'/'03_生成模型'/'青木灵境'
 # Blender 5 background mode. Pass an output folder after -- and optionally
 # a list of model indices (0 bridge, 1 gate, 2 ancient tree, 3 garden trees).
 args=sys.argv[sys.argv.index('--')+1:]

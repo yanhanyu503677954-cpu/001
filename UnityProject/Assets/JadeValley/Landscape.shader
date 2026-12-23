@@ -1,6 +1,8 @@
 Shader "JadePreview/Landscape" {
  Properties {
     _MainTex ("Pigment", 2D) = "white" {}
+    _Gravel ("Trail",2D)="white" {}
+    _Verge ("Verge",2D)="white" {}
     _Kind ("Surface family",Float) = 0
  }
  SubShader {
@@ -17,7 +19,7 @@ Shader "JadePreview/Landscape" {
  #include "UnityCG.cginc"
  #include "Lighting.cginc"
  #include "AutoLight.cginc"
- sampler2D _MainTex;
+ sampler2D _MainTex, _Gravel, _Verge;
  float _Kind;
  struct InputData {
     float4 vertex:POSITION;
@@ -49,7 +51,8 @@ Shader "JadePreview/Landscape" {
     if (_Kind==2 || _Kind==3) {
         float phase=dot(p.xz,float2(1.32,.73)) + _Time.y*2.15;
         float wave=sin(phase)+.52*sin(2.19*p.z-_Time.y*3.1);
-        p.xz+=wave*float2(-.046,.015)*v.color.a;
+        float gust=.5+.5*sin(dot(p.xz,float2(.49,.27))-_Time.y*1.62);
+        p.xz+=(wave*float2(-.046,.015)+gust*float2(-.088,.024))*v.color.a;
     }
     o.pos=UnityWorldToClipPos(p);
     o.worldPos=p; o.n=UnityObjectToWorldNormal(v.normal);o.uv=v.uv;o.col=v.color;
@@ -72,12 +75,57 @@ Shader "JadePreview/Landscape" {
         float h=broad*.66+grain*.34;
         pigment=lerp(float3(.057,.155,.034),float3(.378,.548,.084),smoothstep(.19,.86,h));
     }
+    // Meadow colours are baked into the walkable mesh. Use them as a path mask.
+    if (_Kind==10) {
+        float2 uv=p.xz*.5;
+        float3 sod=tex2D(_MainTex,uv).rgb;
+        float3 dirt=tex2D(_Gravel,uv*1.34).rgb;
+        float3 verge=tex2D(_Verge,uv*.81).rgb;
+        float path=smoothstep(.78,1.13,i.col.r/max(.01,i.col.g)+.17*(grain-.5));
+        float3 grass=i.col.rgb*(.62+1.75*sod.g);
+        float3 road=i.col.rgb*(.37+2.1*dirt.rgb);
+        pigment=lerp(grass,road,path);
+        pigment=lerp(pigment,verge*float3(1.22,1.2,.86),.52*4*path*(1-path));
+        pigment*=.77+.32*broad+.18*grain;
+    }
+    if (_Kind==11) {
+        // World projection keeps the scale consistent across separate terrace meshes.
+        float3 w=pow(abs(n),4); w/=max(.001,w.x+w.y+w.z);
+        float2 face=float2(dot(w.zx,p.xz),p.y);
+        float3 grit=tex2D(_MainTex,p.xz*.48).rgb*w.y+
+            tex2D(_MainTex,p.zy*float2(.24,.46)).rgb*w.x+
+            tex2D(_MainTex,p.xy*float2(.24,.46)).rgb*w.z;
+        float seams=valueNoise(float2(face.x*.67,p.y*5+.79*broad));
+        float moss=smoothstep(.54,.78,broad*.43+grain*.37+.22*n.y);
+        pigment=i.col.rgb*(.05+.37*seams+1.69*grit.r+.33*grain);
+        pigment=lerp(pigment,float3(.118,.209,.031)*(.58+grain),moss*.86);
+    }
+    if (_Kind==12 || _Kind==13) {
+        float3 base=tex2D(_MainTex,i.uv).rgb;
+        float moss=smoothstep(.34,.72,n.y*.69+.52*broad+.36*grain-.33);
+        float band=valueNoise(float2((p.x+p.z)*.5,p.y*2.1+.7*broad));
+        float fracture=valueNoise(float2(q.x*4.2,p.y*6.3+grain*2));
+        float3 rock=base*float3(1.07,1.05,.99)*(.31+.57*grain+.37*band+.26*fracture);
+        if(_Kind==13){
+            float stone=smoothstep(.015,.33,base.b);
+            rock=lerp(float3(.061,.149,.077),float3(.193,.219,.234),stone)*(.46+.6*broad+.25*grain+.16*band);
+        }
+        pigment=lerp(rock,float3(.125,.23,.037)*(.48+grain),moss*.64);
+        pigment*=lerp(float3(.42,.62,.67),1,smoothstep(-7.65,-6.65,p.y));
+    }
+    if (_Kind==14) pigment*=.7+1.21*tex2D(_MainTex,p.xz*.28).g;
     float diffuse=saturate((dot(n,L)+.18)/1.17);
     float ao=lerp(.76,1.0,saturate(n.y*.6+.5));
     float shadow=SHADOW_ATTENUATION(i);
     float3 ambient=lerp(float3(.24,.31,.385),float3(.51,.635,.77),saturate(.5+.56*n.y));
     float3 lit=pigment*(ambient*ao+_LightColor0.rgb*.89*diffuse*lerp(.08,1,shadow));
     if(_Kind==2 || _Kind==3) lit=lit*.82+pigment*.20;
+    if(_Kind==2){
+        float gust=.5+.5*sin(dot(p.xz,float2(.49,.27))-_Time.y*1.62);
+        float tip=saturate(i.col.a);
+        lit*=lerp(float3(.70,.84,.82),float3(1.05,1.02,.94),tip);
+        lit+=float3(.096,.118,.024)*tip*gust*shadow;
+    }
     if(_Kind==5) {
         float t=_Time.y;
         float foam=valueNoise(float2(p.x*1.34+t*.37,p.z*3.8)+grain*2);
@@ -110,3 +158,4 @@ Shader "JadePreview/Landscape" {
  UsePass "Legacy Shaders/VertexLit/SHADOWCASTER"
  }
 }
+

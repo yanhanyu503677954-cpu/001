@@ -59,8 +59,11 @@ def sun(direction,power):
  a=obj('Golden hour',B.data.lights.new('Sun','SUN'));a.data.energy=power;a.data.color=(1,.8,.49);a.data.angle=.12;a.rotation_euler=Vector(direction).to_track_quat('Z','Y').to_euler();return a
 models={}
 mats={}
+source=D.parent/'临时资产'/'03_生成模型'/'初版'
+if not source.is_dir():
+ source=D.parents[1]/'临时资产'/'03_生成模型'/'初版'
 def read(key,prefix):
- path=next((D.parents[1]/'临时资产'/'03_生成模型'/'初版').glob(prefix+'*.glb'))
+ path=next(source.glob(prefix+'*.glb'))
  raw=path.read_bytes();l=struct.unpack_from('<I',raw,12)[0];j=json.loads(raw[20:20+l]);data=memoryview(raw)[28+l:]
  def view(i):
   a=j['bufferViews'][i];k=a.get('byteOffset',0);return data[k:k+a['byteLength']]

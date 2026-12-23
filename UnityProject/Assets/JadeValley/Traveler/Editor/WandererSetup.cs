@@ -10,8 +10,8 @@ namespace JadePreview {
     public static class WandererSetup {
         const string Folder="Assets/JadeValley/Traveler/";
         const string Prefab=Folder+"Resources/JadeWanderer.prefab";
-        static void StyleWeapon(Transform hand, Transform middle, Transform root) {
-            // A light jade blade held in the right hand. The FBX has no weapon mesh.
+        static Transform StyleWeapon(Transform root) {
+            // A light jade blade independent of the animated skeleton. The FBX has no weapon mesh.
             var verts=new List<Vector3>();var cols=new List<Color>();var faces=new List<int>();
             Color gold=new Color(.87f,.45f,.067f),grip=new Color(.011f,.128f,.116f);
             void Band(float a,float b,float r,float end,Color c,int n=10,float depth=1){
@@ -40,10 +40,8 @@ namespace JadePreview {
             var blade=new GameObject("Jade blade");
             blade.AddComponent<MeshFilter>().sharedMesh=mesh;
             blade.AddComponent<MeshRenderer>().sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>("Assets/JadeValley/Materials/Hero.mat");
-            blade.transform.position=Vector3.Lerp(hand.position,middle.position,.61f)-root.right*.031f;
-            Vector3 dir=(root.right*.48f-Vector3.up*.77f+root.forward*.36f).normalized;
-            blade.transform.rotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(root.forward,dir),dir);
-            blade.transform.SetParent(hand,true);
+            blade.transform.SetParent(root,false);
+            return blade.transform;
         }
         // In the source mesh some coat vertices follow the fingers. Repair only
         // the separated robe below the waist. The imported FBX stays untouched.
@@ -127,29 +125,26 @@ namespace JadePreview {
                 var clips=AssetDatabase.LoadAllAssetsAtPath(Folder+"Wanderer.fbx").OfType<AnimationClip>()
                     .Where(c=>!c.name.StartsWith("__")).ToArray();
                 AnimationClip Clip(string prefix)=>clips.Single(c=>c.name.StartsWith(prefix,StringComparison.Ordinal));
-                rig.idle=Clip("wait");rig.walk=Clip("walk");rig.run=Clip("run");rig.lift=Clip("蓄力跳");
+                rig.run=Clip("run");rig.jump=Clip("蓄力跳");
                 rig.point=Clip("右手向前");rig.throwSpell=Clip("右手先向后");
                 RepairCoat(skin,o.transform);
                 skin.sharedMaterial=mat;skin.updateWhenOffscreen=true;skin.quality=SkinQuality.Bone4;
                 o.transform.localRotation=Quaternion.Euler(0,90,0);
                 o.transform.localScale=Vector3.one*2.13f;
                 o.transform.localPosition=new Vector3(.013f,-.021f,-.088f);
-                // Relax the supplied A pose before saving the prefab.
-                foreach(var tr in root.GetComponentsInChildren<Transform>()){
-                    tr.gameObject.layer=2;
-                    if(tr.name=="mixamorig:LeftArm"||tr.name=="mixamorig:RightArm")
-                        tr.rotation=Quaternion.AngleAxis(tr.name.Contains("Right")?-10:10,Vector3.forward)*tr.rotation;
-                    if(tr.name.Contains("RightHand")&&tr.name.Length>"mixamorig:RightHand".Length&&!tr.name.Contains("Thumb")&&!tr.name.EndsWith("4")){
-                        float angle=tr.name.EndsWith("1")?-23:-38;
-                        tr.rotation=Quaternion.AngleAxis(angle,Vector3.forward)*tr.rotation;
+                // Save a neutral stance. Runtime breathing is relative to this pose.
+                foreach(bool right in new[]{false,true}){
+                    string side=right?"Right":"Left";
+                    var arm=rig.Bone(side+"Arm");
+                    arm.rotation=Quaternion.AngleAxis(right?-14:14,Vector3.forward)*arm.rotation;
+                    var hand=rig.Bone(side+"Hand");
+                    foreach(var tr in hand.GetComponentsInChildren<Transform>()){
+                        if(tr==hand||tr.name.Contains("Thumb")||tr.name.EndsWith("4"))continue;
+                        tr.rotation=Quaternion.AngleAxis((right?-1:1)*(tr.name.EndsWith("1")?8:13),Vector3.forward)*tr.rotation;
                     }
                 }
                 rig.leftHand=rig.Bone("LeftHand");rig.rightHand=rig.Bone("RightHand");
-                StyleWeapon(rig.rightHand,rig.Bone("RightHandMiddle1"),root.transform);
-                rig.blade=rig.rightHand.Find("Jade blade");
-                rig.swordGrip=rig.rightHand.rotation;
-                rig.fingers=rig.rightHand.GetComponentsInChildren<Transform>().Where(t=>t!=rig.rightHand&&t!=rig.blade).ToArray();
-                rig.curled=rig.fingers.Select(t=>t.localRotation).ToArray();
+                rig.blade=StyleWeapon(root.transform);
                 rig.ResetPose();
                 foreach(var t in root.GetComponentsInChildren<Transform>())t.gameObject.layer=2;
                 Debug.Log("JADE bones="+skin.bones.Length+" feet="+rig.Bone("LeftFoot").position+" hands="+rig.rightHand.position);

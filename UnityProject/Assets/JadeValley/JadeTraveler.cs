@@ -8,7 +8,7 @@ namespace JadePreview {
         public Transform body, leftLeg, rightLeg, leftArm, rightArm, locks, scarf;
         public Material spirit;
         [Header("Movement (metres, seconds)")]
-        public float walk=2.8f, sprint=8f, flySpeed=14, fastFlight=26, jumpHeight=1.55f;
+        public float runSpeed=4.5f, sprint=8f, flySpeed=14, fastFlight=26, jumpHeight=1.55f;
         public float blinkRange=8.5f, blinkDelay=1.15f, sensitivity=2.1f;
         public bool showHints=true;
         public bool Flying {get; private set;}
@@ -40,8 +40,11 @@ namespace JadePreview {
                 }
             }
             if(rig)rig.Bind(this);
-            streak=gameObject.AddComponent<TrailRenderer>();
-            streak.sharedMaterial=spirit; streak.time=.21f;streak.startWidth=.136f;streak.endWidth=0;
+            var wake=new GameObject("Jade wake").transform;
+            wake.SetParent(rig&&rig.blade?rig.blade:body,false);
+            wake.localPosition=Vector3.up*(rig&&rig.blade?-.24f:1);
+            streak=wake.gameObject.AddComponent<TrailRenderer>();
+            streak.sharedMaterial=spirit; streak.time=.10f;streak.startWidth=.032f;streak.endWidth=0;
             streak.minVertexDistance=.06f;streak.emitting=false;
             streak.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             ResetView();
@@ -91,7 +94,7 @@ namespace JadePreview {
             Vector2 axis=new Vector2((Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0),
                 (Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0));
             int rise=(Input.GetKey(KeyCode.Space)?1:0)-(Input.GetKey(KeyCode.LeftControl)?1:0);
-            Tick(Mathf.Min(.068f,Time.deltaTime),axis,rise,Input.GetKey(KeyCode.LeftShift),
+            Tick(Mathf.Min(.068f,Time.deltaTime),axis,rise,Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift),
                 Input.GetKeyDown(KeyCode.Space),Input.GetKeyDown(KeyCode.F),Input.GetKeyDown(KeyCode.G));
             PlaceCamera(Time.deltaTime);
             if(Input.GetMouseButtonDown(1) && Time.time>=nextCast){
@@ -120,7 +123,7 @@ namespace JadePreview {
                 if(transform.position.y>68 && velocity.y>0)velocity.y=0;
             }else{
                 float vertical=velocity.y;
-                Vector3 planar=Vector3.MoveTowards(new Vector3(velocity.x,0,velocity.z),wish*(fast?sprint:walk),dt*48);
+                Vector3 planar=Vector3.MoveTowards(new Vector3(velocity.x,0,velocity.z),wish*(fast?sprint:runSpeed),dt*48);
                 if(Grounded && vertical<=0){vertical=-2.6f;coyote=.105f;}else coyote-=dt;
                 if(jump&&coyote>0){vertical=Mathf.Sqrt(54*jumpHeight);coyote=0;}
                 velocity=planar+Vector3.up*Mathf.Max(-41,vertical-27*dt);
@@ -151,11 +154,11 @@ namespace JadePreview {
             streak.emitting=Flying&&fast&&velocity.sqrMagnitude>20;
             if(turn.sqrMagnitude>.01f)
                 body.rotation=Quaternion.Slerp(body.rotation,Quaternion.LookRotation(turn),1-Mathf.Exp(-dt*14));
-            Animate(wish,dt);
+            Animate(wish,dt,fast);
             Vector3 pos=transform.position;
             if(pos.y< -6.86f || Mathf.Abs(pos.x)>95 || pos.z< -74 || pos.z>153)ResetView();
         }
-        void Animate(Vector3 wish,float dt){
+        void Animate(Vector3 wish,float dt,bool fast=false){
             gait=Mathf.MoveTowards(gait,Grounded&&!Flying?wish.magnitude:0,dt*7);
             cycle+=dt*(7+velocity.magnitude*.89f);
             float stride=Mathf.Sin(cycle)*gait;
@@ -164,8 +167,9 @@ namespace JadePreview {
             body.localPosition=Vector3.up*(.041f*gait*Mathf.Abs(Mathf.Sin(cycle))+
                 (Flying?.083f*Mathf.Sin(Time.time*2.2f):.005f*Mathf.Sin(Time.time*2)));
             if(rig){
-                body.localPosition=Vector3.up*(Flying?.065f*Mathf.Sin(Time.time*2.2f):0);
-                rig.Pose(dt,gait,new Vector2(velocity.x,velocity.z).magnitude,Grounded,Flying,chargeStart>=0);
+                float horizontal=new Vector2(velocity.x,velocity.z).magnitude;
+                rig.Pose(dt,wish.magnitude,horizontal,Grounded,Flying,chargeStart>=0,fast);
+                body.localPosition=Vector3.up*rig.HoverHeight;
                 if(windup>0){
                     windup-=dt;
                     if(windup<=0)Release(pendingPower);
@@ -241,13 +245,13 @@ namespace JadePreview {
                 var previous=GUI.color;GUI.color=new Color(.026f,.097f,.11f,.76f);GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=previous;
                 GUI.Label(r,line,hint);
             }
-            Label(new Rect(22,21,223,34),(Flying?"御空":Grounded?"步行":"腾空")+"    ·    "+(BlinkReady<=Time.time?"瞬移就绪":"瞬移  "+(BlinkReady-Time.time).ToString("0.0")+" 秒"));
+            Label(new Rect(22,21,223,34),(Flying?"御空":Grounded?(rig && rig.Gliding?"贴地飞行":gait>.05f?"奔跑":"驻足"):"腾空")+"    ·    "+(BlinkReady<=Time.time?"瞬移就绪":"瞬移  "+(BlinkReady-Time.time).ToString("0.0")+" 秒"));
             if(!captured)Label(new Rect(w*.5f-126,24,252,36),"点击画面继续试玩");
             else GUI.Label(new Rect(w/2-10,h/2-10,20,20),chargeStart>=0?"◉":"·",chip);
             if(help){
                 Label(new Rect(w*.5f-365,h-108,730,36),"鼠标转向   滚轮调距离   左键投影   右键蓄力松开发射   R 回起点   Esc 释放鼠标");
-                Label(new Rect(w*.5f-365,h-71,730,36),"WASD 移动   Shift 加速   空格跳跃或上升   Ctrl 下降   F 飞行   G 瞬移   H 隐藏界面");
-            }else Label(new Rect(w*.5f-265,h-62,530,34),"F  御空     空格  上升     Ctrl  下降     G  瞬移     Tab  全部操作");
+                Label(new Rect(w*.5f-365,h-71,730,36),"WASD 奔跑   Shift 贴地飞行或御空加速   空格跳跃或上升   Ctrl 下降   F 飞行   G 瞬移   H 隐藏界面");
+            }else Label(new Rect(w*.5f-265,h-62,530,34),"Shift  贴地飞行    F  御空    空格  上升    Ctrl  下降    G  瞬移    Tab  帮助");
             GUI.matrix=old;
         }
     }

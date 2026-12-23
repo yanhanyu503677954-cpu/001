@@ -127,6 +127,8 @@ namespace JadePreview {
             WandererSetup.Attach(hero);
             HighlandSetup.Apply(root);
             ValleyForest.Apply(root);
+            CanopySetup.Apply(root);
+            StrataSetup.Apply(root);
             var sunlight=Make("Late afternoon").gameObject.AddComponent<Light>();
             sunlight.type=LightType.Directional;sunlight.color=new Color(1,.902f,.721f);sunlight.intensity=2.17f;
             sunlight.transform.rotation=Quaternion.LookRotation(new Vector3(1,-.69f,-.64f));
@@ -139,3 +141,4 @@ namespace JadePreview {
         }
     }
 }
+
